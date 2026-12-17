@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>普通心理學 期末考刷題大挑戰</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 50%, #eef2ff 100%);
+      min-height: 100vh;
+    }
+    /* 自訂動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-40px) scale(1.2); opacity: 0; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .animate-pop { animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-shake { animation: shake 0.38s ease-in-out; }
+    .xp-toast {
+      position: fixed;
+      top: 70px;
+      right: 24px;
+      z-index: 50;
+      pointer-events: none;
+      animation: floatUp 0.9s ease-out forwards;
+    }
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall 2.4s linear forwards;
+    }
+    /* 配對顏色徽章 */
+    .pair-color-0 { background-color: #dbeafe !important; border-color: #3b82f6 !important; color: #1e40af !important; }
+    .pair-color-1 { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+    .pair-color-2 { background-color: #fef3c7 !important; border-color: #f59e0b !important; color: #92400e !important; }
+    .pair-color-3 { background-color: #f3e8ff !important; border-color: #a855f7 !important; color: #6b21a8 !important; }
+    .pair-color-4 { background-color: #ffe4e6 !important; border-color: #f43f5e !important; color: #9f1239 !important; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-200">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button onclick="showView('home')" class="flex items-center gap-2 text-left group">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center font-black text-lg shadow-sm group-hover:scale-105 transition">
+          心
+        </span>
+        <div>
+          <h1 class="font-bold text-slate-900 text-sm sm:text-base leading-tight">普通心理學 刷題大挑戰</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">期末考範圍：75 選擇 + 10 配對</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-bold">
+        <!-- 連勝 -->
+        <div class="flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1.5 rounded-full" title="目前連勝">
+          <span>🔥</span>
+          <span id="stat-streak">0</span>
+        </div>
+        <!-- 總積分 -->
+        <div class="flex items-center gap-1 bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded-full" title="累積積分 XP">
+          <span>⭐</span>
+          <span id="stat-xp">0</span>
+          <span class="hidden sm:inline text-[11px] font-medium">XP</span>
+        </div>
+        <!-- 錯題本按鈕 -->
+        <button onclick="showView('mistakes')" class="flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full transition active:scale-95">
+          <span>📕</span>
+          <span>錯題本</span>
+          <span id="stat-mistakes-count" class="bg-rose-600 text-white text-[11px] px-1.5 py-0.5 rounded-full leading-none">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容容器 -->
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== 首頁視圖 ==================== -->
+    <section id="view-home" class="animate-pop">
+      <!-- 歡迎橫幅與隨機模式 -->
+      <div class="bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-8 relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-44 h-44 bg-white/10 rounded-full blur-2xl"></div>
+        <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-indigo-300/20 rounded-full blur-xl"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <span class="inline-block bg-white/20 backdrop-blur-sm text-xs font-bold px-3 py-1 rounded-full mb-3">
+              期末考衝刺模式
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-2">準備好橫掃普心期末考了嗎？</h2>
+            <p class="text-indigo-100 text-sm sm:text-base max-w-xl">
+              涵蓋五大單元共 <strong>85 題</strong>（75 題選擇＋10 題配對）。每題作答後立即提供簡短解析，並自動幫你紀錄錯題！
+            </p>
+          </div>
+          <!-- 隨機模式卡片 -->
+          <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-4 w-full md:w-72 shrink-0">
+            <div class="flex items-center gap-2 font-bold text-sm mb-3">
+              <span>🎲</span>
+              <span>跨單元隨機模式</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mb-3">
+              <button onclick="startRandomQuiz(10)" class="bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-xs py-2.5 rounded-xl shadow-sm transition active:scale-95">
+                10 題
+              </button>
+              <button onclick="startRandomQuiz(20)" class="bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-xs py-2.5 rounded-xl shadow-sm transition active:scale-95">
+                20 題
+              </button>
+              <button onclick="startRandomQuiz(85)" class="bg-amber-300 text-slate-900 hover:bg-amber-200 font-bold text-xs py-2.5 rounded-xl shadow-sm transition active:scale-95">
+                全部 85
+              </button>
+            </div>
+            <p class="text-[11px] text-indigo-100 text-center">題目與選項皆會隨機洗牌</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 單元選擇標題 -->
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <span>📚</span>
+          <span>選擇單元練習</span>
+        </h3>
+        <span class="text-xs text-slate-500">每單元：15 題選擇 + 2 題配對</span>
+      </div>
+
+      <!-- 5 個單元卡片網格 -->
+      <div id="units-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- 由 JavaScript 動態產生 -->
+      </div>
+
+      <!-- 底部資料管理 -->
+      <div class="mt-8 text-center">
+        <button onclick="confirmResetAll()" class="text-xs text-slate-400 hover:text-rose-500 underline transition">
+          重設所有學習紀錄與 XP
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 測驗視圖 ==================== -->
+    <section id="view-quiz" class="hidden max-w-3xl mx-auto">
+      <!-- 測驗頂部資訊與進度條 -->
+      <div class="mb-5">
+        <div class="flex items-center justify-between mb-2">
+          <button onclick="showView('home')" class="text-sm font-medium text-slate-500 hover:text-slate-800 flex items-center gap-1 transition">
+            <span>←</span> 返回首頁
+          </button>
+          <span id="quiz-mode-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-700">
+            單元練習
+          </span>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5 font-medium">
+          <span id="quiz-progress-text">第 1 / 17 題</span>
+          <span id="quiz-unit-label">單元一：動機與情緒</span>
+        </div>
+        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="bg-gradient-to-r from-indigo-500 to-violet-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 題目主卡片 -->
+      <div id="question-card" class="bg-white rounded-3xl shadow-lg border border-slate-200/80 p-5 sm:p-8 animate-pop">
+        <!-- 題型標籤 -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span id="q-type-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
+            選擇題
+          </span>
+          <span id="q-mistake-tag" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-600">
+            曾經答錯
+          </span>
+        </div>
+
+        <!-- 題目敘述 -->
+        <h2 id="q-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-6">
+          題目載入中...
+        </h2>
+
+        <!-- 選擇題區域 -->
+        <div id="mcq-container" class="space-y-3 hidden">
+          <!-- 選項由 JS 產生 -->
+        </div>
+
+        <!-- 配對題區域 -->
+        <div id="match-container" class="hidden">
+          <p class="text-xs sm:text-sm text-slate-500 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            💡 操作方式：先點擊<strong>左欄</strong>項目，再點擊<strong>右欄</strong>對應項目完成配對（再次點擊已配對的左欄項目可取消配對）。
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">左欄（題目）</h4>
+              <div id="match-left" class="space-y-2.5"></div>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">右欄（配對選項）</h4>
+              <div id="match-right" class="space-y-2.5"></div>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="resetCurrentMatch()" class="text-sm font-medium text-slate-500 hover:text-slate-700 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+              全部重選
+            </button>
+            <button id="btn-submit-match" onclick="submitMatch()" disabled class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition active:scale-95">
+              送出配對答案
+            </button>
+          </div>
+        </div>
+
+        <!-- 答案解析區塊（作答後立即顯示） -->
+        <div id="explanation-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border-2 animate-pop">
+          <div class="flex items-start gap-3">
+            <span id="exp-icon" class="text-2xl shrink-0"></span>
+            <div class="flex-1">
+              <h4 id="exp-title" class="font-bold text-base mb-1"></h4>
+              <p id="exp-text" class="text-sm leading-relaxed text-slate-700"></p>
+              <!-- 錯題本模式下答對可移除 -->
+              <div id="exp-mistake-action" class="hidden mt-3">
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 cursor-pointer bg-white/80 px-3 py-1.5 rounded-lg border border-emerald-200">
+                  <input type="checkbox" id="chk-remove-mistake" class="rounded text-emerald-600" checked>
+                  <span>已學會！將此題移出錯題本</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 下一題按鈕 -->
+        <div id="next-btn-wrap" class="hidden mt-6 flex justify-end">
+          <button onclick="nextQuestion()" class="w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-8 py-3 rounded-xl shadow-md transition active:scale-95 flex items-center justify-center gap-2">
+            <span id="next-btn-label">下一題</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 鍵盤提示 -->
+      <p id="keyboard-hint" class="text-center text-xs text-slate-400 mt-4 hidden sm:block">
+        小技巧：選擇題可使用鍵盤數字鍵 <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600">1</kbd>-<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600">4</kbd> 快速作答，按 <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600">Enter</kbd> 前往下一題。
+      </p>
+    </section>
+
+    <!-- ==================== 結算視圖 ==================== -->
+    <section id="view-result" class="hidden max-w-xl mx-auto text-center animate-pop">
+      <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-10">
+        <div id="res-emoji" class="text-6xl mb-3">🎉</div>
+        <h2 id="res-title" class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">測驗完成！</h2>
+        <p id="res-subtitle" class="text-slate-500 text-sm mb-6">辛苦了，來看看你的成績吧！</p>
+
+        <div class="grid grid-cols-3 gap-3 mb-8">
+          <div class="bg-indigo-50 rounded-2xl p-4 border border-indigo-100">
+            <div class="text-2xl font-black text-indigo-700" id="res-score">0%</div>
+            <div class="text-xs font-medium text-indigo-500 mt-1">正確率</div>
+          </div>
+          <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+            <div class="text-2xl font-black text-emerald-700" id="res-correct">0/0</div>
+            <div class="text-xs font-medium text-emerald-500 mt-1">答對題數</div>
+          </div>
+          <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100">
+            <div class="text-2xl font-black text-amber-700" id="res-max-streak">0</div>
+            <div class="text-xs font-medium text-amber-500 mt-1">最高連勝</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button id="btn-retry-session" onclick="retryLastSession()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition active:scale-95">
+            再玩一次
+          </button>
+          <button id="btn-review-session-mistakes" onclick="practiceSessionMistakes()" class="hidden bg-rose-600 hover:bg-rose-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition active:scale-95">
+            複習本次錯題
+          </button>
+          <button onclick="showView('home')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-xl transition active:scale-95">
+            回首頁
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 錯題本視圖 ==================== -->
+    <section id="view-mistakes" class="hidden animate-pop">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <button onclick="showView('home')" class="text-sm font-medium text-slate-500 hover:text-slate-800 flex items-center gap-1 mb-1 transition">
+            <span>←</span> 返回首頁
+          </button>
+          <h2 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+            <span>📕</span>
+            <span>我的錯題本</span>
+          </h2>
+          <p class="text-sm text-slate-500">所有答錯的題目都會自動收錄在這裡，考前衝刺必看！</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-practice-all-mistakes" onclick="startMistakesQuiz()" class="bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-md transition active:scale-95">
+            🔥 只練錯題
+          </button>
+          <button onclick="confirmClearMistakes()" class="bg-white hover:bg-slate-50 text-slate-600 border border-slate-300 font-medium text-sm px-4 py-2.5 rounded-xl transition">
+            清空
+          </button>
+        </div>
+      </div>
+
+      <!-- 錯題列表 -->
+      <div id="mistakes-list" class="space-y-4">
+        <!-- 由 JS 動態產生 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 通用自訂對話框（取代 alert/confirm） -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 animate-pop">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2"></h3>
+      <p id="modal-desc" class="text-sm text-slate-600 mb-6"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">取消</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 完整題庫資料（5 單元，每單元 15 題選擇 + 2 題配對，共 85 題）
+    // =========================================================================
+    const UNITS = [
+      { id: 1, title: "單元一：動機與情緒", desc: "本能驅力、生理平衡、激發理論、Maslow、情緒理論", color: "from-indigo-500 to-blue-600", icon: "⚡" },
+      { id: 2, title: "單元二：社會心理學", desc: "認知失調、歸因偏誤、團體互動、從眾與順從策略", color: "from-violet-500 to-purple-600", icon: "🤝" },
+      { id: 3, title: "單元三：人際吸引與兩性親密關係", desc: "曝光與出醜效果、愛情三角理論、依附類型與溝通", color: "from-rose-500 to-pink-600", icon: "💖" },
+      { id: 4, title: "單元四：心理疾患", desc: "DSM-5、焦慮與情感疾患、解離症、思覺失調與人格障礙", color: "from-amber-500 to-orange-600", icon: "🧠" },
+      { id: 5, title: "單元五：正向心理學", desc: "健康行為、壓力與免疫、GAS、Seligman 快樂三層次", color: "from-emerald-500 to-teal-600", icon: "🌱" }
+    ];
+
+    const QUESTION_BANK = [
+      // ==================== 單元一：動機與情緒 ====================
+      {
+        id: "u1_q1", unitId: 1, type: "mcq",
+        question: "早期心理學家試圖以「本能」與「驅力」解釋動機，下列定義何者正確？",
+        options: [
+          "本能是遺傳的、物種典型的行為模式；驅力是必須被降低的能量",
+          "本能是後天習得的習慣；驅力是必須被提升的生理刺激",
+          "本能是認知預期的產物；驅力是維持情緒中性的對抗力",
+          "本能與驅力皆屬於心理需求，與生理遺傳無關"
+        ],
+        answer: 0,
+        explanation: "早期動機解釋認為「本能」是遺傳的、物種典型的行為模式；「驅力」則是必須被降低的能量，但兩者仍不足以解釋人類所有行為。"
+      },
+      {
+        id: "u1_q2", unitId: 1, type: "mcq",
+        question: "身體有維持平衡狀態的傾向，例如口渴時要喝水，喝足後便停止。這在生理平衡控制理論中稱為什麼機制？",
+        options: ["正向回饋圈", "負向回饋圈", "對抗歷程", "自我效能"],
+        answer: 1,
+        explanation: "生理平衡控制理論透過「負向回饋圈」維持穩定：缺乏資源時發出訊號追求，資源足夠時發出訊號停止。"
+      },
+      {
+        id: "u1_q3", unitId: 1, type: "mcq",
+        question: "關於飢餓的生理機制，下列哪一個敘述是正確的？",
+        options: [
+          "當空腹達 30% 時會覺得餓",
+          "大腦的側下視丘（LH）是飽食中樞",
+          "大腦的中腹側視丘（VH）是飽食中樞，側下視丘（LH）是飢餓中樞",
+          "血糖濃度與飢餓感完全無關"
+        ],
+        answer: 2,
+        explanation: "當空腹達 60% 會覺得餓，血糖（葡萄糖）與脂質也影響飢餓；下視丘中，側下視丘（LH）為飢餓中樞，中腹側視丘（VH）為飽食中樞。"
+      },
+      {
+        id: "u1_q4", unitId: 1, type: "mcq",
+        question: "個體持續地採用「狂食與嘔吐」模式，這屬於哪一種飲食疾患？",
+        options: ["心因性厭食症", "心因性暴食症", "肥胖症", "廣泛性焦慮症"],
+        answer: 1,
+        explanation: "心因性厭食症是透過持續挨餓追求瘦身；心因性暴食症則是持續採用狂食和嘔吐的模式。"
+      },
+      {
+        id: "u1_q5", unitId: 1, type: "mcq",
+        question: "在「性取向的連續向度」（0 到 6）中，數值 3 代表什麼？",
+        options: ["極端異性戀", "雙性戀", "極端同性戀", "偏向同性戀但有異性性行為"],
+        answer: 1,
+        explanation: "性取向連續向度中，0 為極端異性戀，3 為雙性戀，6 為極端同性戀。"
+      },
+      {
+        id: "u1_q6", unitId: 1, type: "mcq",
+        question: "根據 Solomon 的「動機對抗歷程理論」，當一個人對興奮藥物成癮後，再次使用該藥物並停用時會發生什麼事？",
+        options: [
+          "藥物使反應大幅超過基線，停用後迅速回歸基線",
+          "藥物僅能維持穩定狀態（新基線），停用後會大幅降到基線以下並產生脫癮症狀",
+          "藥物會直接消除對抗歷程，不會有脫癮症狀",
+          "大腦會永久停留在興奮狀態，無法恢復"
+        ],
+        answer: 1,
+        explanation: "上癮後（圖 b），服用物質僅能維持在穩定狀態（新基線）；一旦戒斷停用，反應會大幅降至基線以下，產生嚴重的脫癮症狀。"
+      },
+      {
+        id: "u1_q7", unitId: 1, type: "mcq",
+        question: "根據「耶基斯多德森定律」（Yerkes-Dodson law），下列敘述何者正確？",
+        options: [
+          "激發度越高，所有工作的表現效率都越好",
+          "新且困難的作業，在較低的激發程度即達到最高效率",
+          "熟練或簡單的作業，在較低的激發程度達到最高效率",
+          "工作表現與激發度呈現正相關直線關係"
+        ],
+        answer: 1,
+        explanation: "激發度與表現呈倒 U 型曲線。較難或新的作業在「較低」激發度達最佳效率；熟練或簡單的作業則在「較高」激發度達最佳效率。"
+      },
+      {
+        id: "u1_q8", unitId: 1, type: "mcq",
+        question: "McClelland 的成就需求理論主要是透過下列哪種方式來評估個人的成就動機？",
+        options: ["生理腦波儀器", "模糊圖片（投射測驗）", "10 點快樂量表", "趨—避衝突實驗"],
+        answer: 1,
+        explanation: "McClelland 透過模糊圖片評估成就動機，高成就需求者傾向尋求具有「適度挑戰性」的工作。"
+      },
+      {
+        id: "u1_q9", unitId: 1, type: "mcq",
+        question: "Maslow 的需求層次金字塔，由下而上的正確順序為何？",
+        options: [
+          "生理 → 安全 → 歸屬與愛 → 自尊 → 自我實現",
+          "生理 → 歸屬與愛 → 安全 → 自尊 → 自我實現",
+          "安全 → 生理 → 歸屬與愛 → 自尊 → 自我實現",
+          "生理 → 安全 → 自尊 → 歸屬與愛 → 自我實現"
+        ],
+        answer: 0,
+        explanation: "Maslow 需求層次由低而高依序為：生理需求、安全需求、歸屬與愛的需求、自尊需求、自我實現需求。"
+      },
+      {
+        id: "u1_q10", unitId: 1, type: "mcq",
+        question: "關於內外在動機與解釋型態，下列敘述何者正確？",
+        options: [
+          "外來激勵物（如獎勵）總能增強內在激勵物的效果",
+          "樂觀解釋型態會將成功歸因於運氣好",
+          "悲觀解釋型態會將失敗歸於自身能力的缺乏",
+          "外在動機指的是出於個人興趣而產生的動機"
+        ],
+        answer: 2,
+        explanation: "悲觀解釋型態將失敗歸因於自身能力缺乏；樂觀解釋型態將成功歸因於自身能力與努力。此外，外來激勵物有時反而會危害內在動機。"
+      },
+      {
+        id: "u1_q11", unitId: 1, type: "mcq",
+        question: "依據「自我決定論」（SDT），下列何者「不屬於」人類三個與生俱來的心理需求？",
+        options: ["勝任感（Competence）", "歸屬感（Relatedness）", "自主性（Autonomy）", "支配性（Dominance）"],
+        answer: 3,
+        explanation: "自我決定論提出的三大與生俱來需求為：勝任感、歸屬感、自主性。達成後能獲得滿足感與良好表現。"
+      },
+      {
+        id: "u1_q12", unitId: 1, type: "mcq",
+        question: "關於「好奇心」（Berlyne）與「自我效能感」（Bandura），下列何者正確？",
+        options: [
+          "過度簡單且已知的事物最能引發好奇心",
+          "適度新奇和複雜的事物最能引發好奇心",
+          "自我效能感是指對他人的信任程度",
+          "自我效能感與「自我實現預言」無關"
+        ],
+        answer: 1,
+        explanation: "Berlyne 認為人們喜歡探索「適度新奇和複雜」的事物；Bandura 的自我效能感則是「相信自己能做得到」的程度。"
+      },
+      {
+        id: "u1_q13", unitId: 1, type: "mcq",
+        question: "在「趨—避衝突」中，當一個目標同時具有正面（食物）與負面（電擊）刺激時，有機體在什麼情況下會選擇「避開」？",
+        options: [
+          "當趨近斜度大於逃避斜度時",
+          "當逃避斜度大於趨近斜度時",
+          "只要有食物就一定會趨近",
+          "兩者斜度完全為零時"
+        ],
+        answer: 1,
+        explanation: "由於正面與負面情緒同時被激發，當「逃避斜度大於趨近斜度」時，有機體便會選擇避開。"
+      },
+      {
+        id: "u1_q14", unitId: 1, type: "mcq",
+        question: "根據 Posner 等人（2005）的情緒環狀模型，當一個人處於「不愉悅＋未激發」的象限時，最可能感受到下列何者？",
+        options: ["緊張、焦急、不安", "悲傷、沮喪、無聊", "滿足、放鬆、冷靜", "興奮、得意、快樂"],
+        answer: 1,
+        explanation: "情緒環狀模型以「愉悅—不愉悅」與「激發—未激發」為兩大向度，「不愉悅＋未激發」包含悲傷、沮喪、無聊。"
+      },
+      {
+        id: "u1_q15", unitId: 1, type: "mcq",
+        question: "「踩到香蕉皮滑倒後，先感覺到生理疼痛、心跳加快，接著覺知並解釋這些生理變化，然後才認定自己感到生氣。」這是哪個理論的觀點？",
+        options: ["James-Lange 理論", "Cannon-Bard 理論", "Schachter-Singer 二因論", "Arnold 與 Lazarus 理論"],
+        answer: 0,
+        explanation: "James-Lange 理論主張先有身體生理變化，我們覺知並解釋後才形成情緒；Cannon-Bard 認為同時產生；Schachter-Singer 強調生理激發加上環境認知標記。"
+      },
+      {
+        id: "u1_m1", unitId: 1, type: "match",
+        question: "【配對題】請將左欄的「動機理論」與右欄對應的「代表學者」配對：",
+        pairs: [
+          { left: "對抗歷程理論", right: "Solomon" },
+          { left: "自我效能感", right: "Bandura" },
+          { left: "需求理論（心因性需求）", right: "Murray" },
+          { left: "目標和計畫", right: "Tolman" },
+          { left: "內在/外來激勵物", right: "Deci 等；Lepper" }
+        ],
+        explanation: "對抗歷程（Solomon）、自我效能感（Bandura）、需求理論（Murray）、目標和計畫（Tolman）、內外在激勵物（Deci 等；Lepper）。"
+      },
+      {
+        id: "u1_m2", unitId: 1, type: "match",
+        question: "【配對題】根據 Plutchik 的情緒輪，請將左欄的基本情緒與右欄的「相反情緒」配對：",
+        pairs: [
+          { left: "高興", right: "悲傷" },
+          { left: "恐懼", right: "憤怒" },
+          { left: "驚訝", right: "預期" },
+          { left: "接受", right: "厭惡" }
+        ],
+        explanation: "在 Plutchik 情緒輪中，位置相對的互為相反情緒：高興↔悲傷、恐懼↔憤怒、驚訝↔預期、接受↔厭惡。"
+      },
+
+      // ==================== 單元二：社會心理學 ====================
+      {
+        id: "u2_q1", unitId: 2, type: "mcq",
+        question: "「社會心理學」主要在探討什麼核心問題？",
+        options: [
+          "大腦神經元如何傳遞情緒訊息",
+          "個體的思考、感覺及行為如何被實際或想像存在的他人影響",
+          "如何透過測驗診斷並治療嚴重精神疾病",
+          "人類的智力與人格如何隨年齡發展"
+        ],
+        answer: 1,
+        explanation: "社會心理學試圖了解個體的思考、感覺及行為，如何受到「實際存在」或「想像存在」的他人所影響。"
+      },
+      {
+        id: "u2_q2", unitId: 2, type: "mcq",
+        question: "在認知失調的「1 元 vs. 20 元實驗」中，哪一組受試者最後對無聊任務的評分最偏向「有趣（Enjoyable）」？",
+        options: ["控制組（0 元）", "1 元組", "20 元組", "三組沒有任何差異"],
+        answer: 1,
+        explanation: "1 元組因為缺乏足夠的外在正當理由說謊，產生最大的認知失調，因此最容易改變內在態度，覺得任務其實很有趣。"
+      },
+      {
+        id: "u2_q3", unitId: 2, type: "mcq",
+        question: "下列哪一項「不是」圖 10-2 認知失諧最容易發生的三個條件之一？",
+        options: ["行為是自由決定的", "行為是承諾且不可改變的", "行為對他人會產生重大後果", "行為有非常豐厚的外在獎賞"],
+        answer: 3,
+        explanation: "認知失諧的三個條件為：(a) 自由決定、(b) 承諾且不可改變、(c) 對他人產生重大後果；若缺乏正當性外在理由則失諧更強。"
+      },
+      {
+        id: "u2_q4", unitId: 2, type: "mcq",
+        question: "在歸因理論中，我們傾向過度歸因於他人的內在性格，而忽略外在情境影響，這稱為什麼？",
+        options: ["自利偏誤", "基本歸因謬誤", "自我設限", "社會期許偏誤"],
+        answer: 1,
+        explanation: "基本歸因謬誤是指解釋他人行為時，高估個人（內在）因素、低估情境（外在）因素的影響。"
+      },
+      {
+        id: "u2_q5", unitId: 2, type: "mcq",
+        question: "考試考砸前先故意不念書，以便失敗時有藉口可以怪罪「我根本沒念」，這屬於哪種偏誤或策略？",
+        options: ["自我設限", "自利偏誤", "認知一致性", "社會助長"],
+        answer: 0,
+        explanation: "自我設限是刻意製造阻礙或藉口，以保護自己的自尊，避免失敗時被歸因於能力不足。"
+      },
+      {
+        id: "u2_q6", unitId: 2, type: "mcq",
+        question: "根據心理學家對態度改變的研究（Who says what to whom in what context with what effect），下列何者「不是」影響態度改變的主要因素？",
+        options: ["訊息來源", "訊息本身", "訊息接受者的特性", "受試者的血型與星座"],
+        answer: 3,
+        explanation: "態度改變取決於訊息來源、訊息本身、接受者特性，以及個人的能力與動機。"
+      },
+      {
+        id: "u2_q7", unitId: 2, type: "mcq",
+        question: "關於「社會助長」（social facilitation）的敘述，何者正確？",
+        options: [
+          "面對陌生且困難的工作，有他人在場一定表現更好",
+          "面對熟悉或簡單的工作，有他人在場會助長表現",
+          "只要有他人在場，任何表現都會變差",
+          "只有當團體人數超過 10 人時才會出現"
+        ],
+        answer: 1,
+        explanation: "熟悉或簡單的工作在有他人在場時，會產生「社會助長」；複雜或不熟悉的工作則可能出現「社會干擾（抑制）」。"
+      },
+      {
+        id: "u2_q8", unitId: 2, type: "mcq",
+        question: "在「鼓掌與喝采」實驗中，當受試者相信共同合作的人數增加時，每個人付出的努力反而遞減。如何能有效降低這種「社會性懶散」？",
+        options: [
+          "把團隊人數再增加一倍",
+          "讓個人對團隊的貢獻可以被清楚辨識",
+          "完全隱藏每個人的表現紀錄",
+          "只在個人主義社會中執行任務"
+        ],
+        answer: 1,
+        explanation: "社會性懶散（社會閒散）會隨人數增加而加劇；只要讓個人貢獻可以被辨識，就能有效降低社會閒散。"
+      },
+      {
+        id: "u2_q9", unitId: 2, type: "mcq",
+        question: "團體經過討論後，原本偏向冒險的決定變得更冒險（冒險遷移），原本謹慎的變得更謹慎（謹慎遷移）。此現象稱為？",
+        options: ["社會助長", "群體極化", "認知失調", "社會干擾"],
+        answer: 1,
+        explanation: "群體極化的原因包括在討論中「聽到新觀點」，以及「想與大多數人相同（移動到團體常模）」。"
+      },
+      {
+        id: "u2_q10", unitId: 2, type: "mcq",
+        question: "Janis 提出的「團體思考」（Groupthink）最常見於哪一種團體，並容易導致錯誤決策？",
+        options: [
+          "低凝聚力、成員背景多元且民主的團體",
+          "高凝聚力、相似的個人、武斷的領導與高壓情境",
+          "沒有任何領導者的自由討論團體",
+          "完全在網路上匿名投票的團體"
+        ],
+        answer: 1,
+        explanation: "團體思考常見於高凝聚力、武斷領導與高壓環境，會產生封閉心態、壓抑異議、合理化等症狀，造成粗劣的決策。"
+      },
+      {
+        id: "u2_q11", unitId: 2, type: "mcq",
+        question: "在 Asch 的線段從眾實驗中，當多數人的人數達到幾人時，個人的從眾行為比率會大幅上升並趨於平緩（魔術數字）？",
+        options: ["1 人", "2 人", "3 人", "10 人"],
+        answer: 2,
+        explanation: "Asch (1955) 發現從眾的魔術數字是 3 人，當多數人達 3 人時，從眾率大幅上升並趨於平緩。"
+      },
+      {
+        id: "u2_q12", unitId: 2, type: "mcq",
+        question: "關於影響 Asch 從眾實驗的因素，下列何者正確？",
+        options: [
+          "個人主義文化比集體主義文化更容易從眾",
+          "社會地位最高的人最容易從眾",
+          "團體中若出現一位異議者（不一致），從眾率會明顯下降",
+          "團體凝聚力越低越容易從眾"
+        ],
+        answer: 2,
+        explanation: "集體主義文化比個人主義更易從眾，中等社會地位最從眾，而團體中若有人提出異議（破壞一致性）會大幅減少從眾。"
+      },
+      {
+        id: "u2_q13", unitId: 2, type: "mcq",
+        question: "先提出一個較小、對方不易拒絕的要求，等對方答應後再提出較大較困難的要求（如 Freedman & Fraser, 1966），這是哪種順從策略？",
+        options: ["腳在門檻裡（foot-in-the-door）", "以退為進（door-in-the-face）", "變化球（low-balling）", "還有更多（that's-not-all）"],
+        answer: 0,
+        explanation: "腳在門檻裡是先小後大，其有效原因在於「自我知覺（self-perception）的改變」。"
+      },
+      {
+        id: "u2_q14", unitId: 2, type: "mcq",
+        question: "Cialdini (1975) 研究發現，先提出一個極高、會被拒絕的要求，隨後立刻退讓提出較小較合理的要求，同意率會從 17% 升至 50%。此策略為？",
+        options: ["腳在門檻裡", "以退為進", "變化球", "還有更多"],
+        answer: 1,
+        explanation: "以退為進（door-in-the-face）利用對方的互惠心理：當我們讓步時，對方會覺得自己也該退讓，否則會顯得不通情理。"
+      },
+      {
+        id: "u2_q15", unitId: 2, type: "mcq",
+        question: "先讓對方低估所需付出的代價，等對方動心承諾後再揭露真正較高的代價，這屬於哪一種策略？",
+        options: ["變化球（low-balling）", "還有更多（that's-not-all）", "腳在門檻裡", "群體極化"],
+        answer: 0,
+        explanation: "變化球（low-balling）利用的是「心理上的承諾感」；而「還有更多」則是逐步追加優惠或降價，改變對方的參考點（anchoring point）。"
+      },
+      {
+        id: "u2_m1", unitId: 2, type: "match",
+        question: "【配對題】請將左欄的「順從策略」與右欄的「有效原因」配對：",
+        pairs: [
+          { left: "腳在門檻裡（foot-in-the-door）", right: "自我知覺的改變" },
+          { left: "以退為進（door-in-the-face）", right: "對方讓步自己也該退讓" },
+          { left: "變化球（low-balling）", right: "心理上的承諾感" },
+          { left: "還有更多（that's-not-all）", right: "原先參考點的改變" }
+        ],
+        explanation: "腳在門檻裡靠自我知覺改變；以退為進靠互惠退讓；變化球靠心理承諾感；還有更多靠改變參考點。"
+      },
+      {
+        id: "u2_m2", unitId: 2, type: "match",
+        question: "【配對題】請將左欄的「團體互動現象」與右欄的「特徵描述」配對：",
+        pairs: [
+          { left: "社會助長", right: "他人在場使簡單/熟悉工作表現變好" },
+          { left: "社會性懶散", right: "團體人數增加時個人努力遞減" },
+          { left: "群體極化", right: "討論後產生冒險遷移或謹慎遷移" },
+          { left: "團體思考", right: "高凝聚力與武斷領導下壓抑異議" }
+        ],
+        explanation: "熟悉工作在場表現佳為社會助長；人數多努力遞減為社會性懶散；討論更極端為群體極化；高凝聚力壓抑異議導致決策失誤為團體思考。"
+      },
+
+      // ==================== 單元三：人際吸引與兩性親密關係 ====================
+      {
+        id: "u3_q1", unitId: 3, type: "mcq",
+        question: "根據 Schachter (1959) 的研究，哪一種情境會明顯增加個人的「親和需求」（想與他人接觸、待在一起）？",
+        options: ["完全放鬆且無聊時", "焦慮、恐懼的情境", "剛吃飽非常想睡覺時", "正在進行簡單算術時"],
+        answer: 1,
+        explanation: "Schachter (1959) 發現，焦慮與恐懼的情境會顯著提升個人的親和需求。"
+      },
+      {
+        id: "u3_q2", unitId: 3, type: "mcq",
+        question: "「近水樓台先得月」描述的是影響人際吸引力的哪一個因素？",
+        options: ["時空的接近性（proximity）", "需求的互補", "出醜效果", "平衡理論"],
+        answer: 0,
+        explanation: "時空距離近有助於即時給予回饋與分享感受，進而增進情誼；距離遠則使感情面臨考驗。"
+      },
+      {
+        id: "u3_q3", unitId: 3, type: "mcq",
+        question: "「單純曝光效果」（mere exposure effect）是指重複接觸某特定人事物後好感增加，但它的重要限制為何？",
+        options: [
+          "只能在網路上見面才有效",
+          "最初的評價不能是極端負面的",
+          "每天必須見面超過 12 小時",
+          "只適用於同性之間的友誼"
+        ],
+        answer: 1,
+        explanation: "單純曝光效果來自熟悉後消除戒心，但若最初評價是「極端負面的」，重複接觸反而可能更討厭。"
+      },
+      {
+        id: "u3_q4", unitId: 3, type: "mcq",
+        question: "能力極為優秀的人偶爾犯點小錯，反而讓我們覺得他更人性、更親近而更討人喜歡，這稱為什麼效果？",
+        options: ["輻射效果", "對比效果", "出醜效果（犯錯效果）", "光環效果"],
+        answer: 2,
+        explanation: "出醜效果（pratfall effect）能拉近極優秀者與一般人的距離感，使他們更討人喜歡。"
+      },
+      {
+        id: "u3_q5", unitId: 3, type: "mcq",
+        question: "根據 Langlois & Roggman (1990) 及 Singh (1993) 關於「美麗的標準」之研究，下列何者正確？",
+        options: [
+          "越不對稱、五官越偏離平均值的臉越吸引人",
+          "五官「平均值」的臉與對稱的臉較具吸引力",
+          "女生腰臀比在 1:1 時最被認為符合沙漏狀身材",
+          "所有文化中都完全不喜歡娃娃臉型"
+        ],
+        answer: 1,
+        explanation: "研究顯示五官「平均值」的臉、對稱的臉，以及女生約 2:3 沙漏狀的腰臀比具有較高吸引力。"
+      },
+      {
+        id: "u3_q6", unitId: 3, type: "mcq",
+        question: "為什麼美貌的人通常比較吸引人？下列何者「不是」課程中提到的原因？",
+        options: [
+          "由演化觀點而言，美貌通常代表了健康",
+          "美貌的刻板印象（what-is-beautiful-is-good）",
+          "美貌的人社交練習機會多，技巧通常較好",
+          "美貌的人天生就擁有較高的智商與學歷"
+        ],
+        answer: 3,
+        explanation: "美貌吸引人包括：代表健康、輻射效果/對比效果、美貌刻板印象、較好的社交技巧。"
+      },
+      {
+        id: "u3_q7", unitId: 3, type: "mcq",
+        question: "課程中以瑪麗蓮夢露與黛安娜王妃為例，說明「美麗的代價」包含哪些？",
+        options: [
+          "極高的穩定自尊與完全無壓力",
+          "不穩定的自尊，以及維持美貌常以健康為代價的壓力",
+          "難以找到任何異性約會對象",
+          "在社交場合中被所有人忽視"
+        ],
+        answer: 1,
+        explanation: "美麗的代價包括「不穩定的自尊」（如難以確定是否肯定自己能力）與維持美貌所帶來的健康壓力。"
+      },
+      {
+        id: "u3_q8", unitId: 3, type: "mcq",
+        question: "兩人從初步認識走向深入交往後，哪一種「相似性」對關係的維持最為重要？",
+        options: ["血型與星座", "身高與體重", "重要的態度與價值觀", "最喜歡的顏色"],
+        answer: 2,
+        explanation: "初步認識看重接近性與外貌，認識愈深後，愈在乎「重要態度價值觀」的相似性。"
+      },
+      {
+        id: "u3_q9", unitId: 3, type: "mcq",
+        question: "關於「需求的互補」，Dryer 與 Horowitz (1997) 發現唯一可能產生互補吸引力的配對是什麼？",
+        options: ["樂觀者與悲觀者", "支配性與順從性", "內向者與高學歷者", "早睡者與晚睡者"],
+        answer: 1,
+        explanation: "基本上並沒有普遍的互補吸引力，僅有的可能是「支配性 vs. 順從性」的需求互補。"
+      },
+      {
+        id: "u3_q10", unitId: 3, type: "mcq",
+        question: "我們通常會喜歡上喜歡我們的人，可以用哪一個理論來解釋人際關係追求平衡的傾向？",
+        options: ["歸因理論", "平衡理論（balance theory）", "激發理論", "自我決定論"],
+        answer: 1,
+        explanation: "平衡理論認為不平衡的人際關係會造成壓力，因此當他人喜歡我們時，我們傾向回應對方以維持平衡。"
+      },
+      {
+        id: "u3_q11", unitId: 3, type: "mcq",
+        question: "Rubin (1973) 認為愛情與喜歡不同，愛情中還具有哪三個成分？",
+        options: ["關心、依附、親密", "熱情、承諾、支配", "尊重、幽默、同理", "迷戀、嫉妒、順從"],
+        answer: 0,
+        explanation: "Rubin (1973) 提出愛情包含關心（caring）、依附（attachment）、親密（intimacy）；Davis (1985) 則提出熱情與關懷。"
+      },
+      {
+        id: "u3_q12", unitId: 3, type: "mcq",
+        question: "整個心思幾乎都被另一個人佔據、帶有強烈情緒狀態與性渴望，可能是錯誤歸因造成的愛情稱為什麼？",
+        options: ["友誼式愛情", "狂熱式愛情", "空虛的愛", "完美的愛"],
+        answer: 1,
+        explanation: "狂熱式愛情（passionate love）充滿強烈情緒與性渴望；友誼式愛情（companionate love）則建立在尊重、了解與信心上。"
+      },
+      {
+        id: "u3_q13", unitId: 3, type: "mcq",
+        question: "在 Sternberg (1986) 的愛情三角理論中，同時具備「親密」與「承諾」，但缺乏「熱情」的是哪一種愛？",
+        options: ["迷戀", "浪漫的愛", "友誼式的愛", "虛幻的愛"],
+        answer: 2,
+        explanation: "親密＋承諾＝友誼式的愛；親密＋熱情＝浪漫的愛；熱情＋承諾＝虛幻的愛；只有熱情＝迷戀。"
+      },
+      {
+        id: "u3_q14", unitId: 3, type: "mcq",
+        question: "關於成人依附類型的比例與特徵，下列哪一個敘述是正確的？",
+        options: [
+          "安全依附約佔 20.3%，容易嫉妒且情緒起伏大",
+          "焦慮依附約佔 50%，覺得能信任對方",
+          "逃避依附約佔 29.3%，難完全信任他人、伴侶太親近會緊張",
+          "三種依附類型的比例各佔三分之一"
+        ],
+        answer: 2,
+        explanation: "安全依附約 50%（信任對方）、焦慮依附約 20.3%（擔心不被愛、易嫉妒）、逃避依附約 29.3%（不自在、避免深刻關係）。"
+      },
+      {
+        id: "u3_q15", unitId: 3, type: "mcq",
+        question: "關於親密關係中的溝通差異與降低厭煩感的方式，下列何者正確？",
+        options: [
+          "女性溝通目的多為解決問題，男性多為表達感受",
+          "把伴侶的好行為歸因為外在偶發的，稱為「關係增進歸因」",
+          "共同參與新奇、令人興奮的活動（不要只有兩人天地）能降低厭煩感",
+          "固定且一成不變的互動模式最不容易產生厭煩感"
+        ],
+        answer: 2,
+        explanation: "女性溝通目的多為表達感受獲肯定，男性多為解決問題；把好行為歸因為內在穩定才是「關係增進歸因」；共同參與新奇活動可降低厭煩感。"
+      },
+      {
+        id: "u3_m1", unitId: 3, type: "match",
+        question: "【配對題】請將左欄的「Sternberg 愛情型態」與右欄的「組成成分」配對：",
+        pairs: [
+          { left: "迷戀", right: "只有熱情" },
+          { left: "空虛的愛", right: "只有承諾" },
+          { left: "浪漫的愛", right: "親密＋熱情" },
+          { left: "友誼式的愛", right: "親密＋承諾" },
+          { left: "完美的愛", right: "親密＋熱情＋承諾" }
+        ],
+        explanation: "Sternberg 愛情三角理論：迷戀（熱情）、空虛的愛（承諾）、浪漫的愛（親密＋熱情）、友誼式的愛（親密＋承諾）、完美的愛（三者皆有）。"
+      },
+      {
+        id: "u3_m2", unitId: 3, type: "match",
+        question: "【配對題】請將左欄的「依附類型」與右欄的「比例與特徵」配對：",
+        pairs: [
+          { left: "安全依附", right: "約 50%，自在依賴且信任對方" },
+          { left: "焦慮依附", right: "約 20.3%，渴望完全融合但擔心被拋棄" },
+          { left: "逃避依附", right: "約 29.3%，難信任他人、親近會緊張" }
+        ],
+        explanation: "安全依附（50%）、焦慮依附（20.3%）、逃避依附（29.3%）。"
+      },
+
+      // ==================== 單元四：心理疾患 ====================
+      {
+        id: "u4_q1", unitId: 4, type: "mcq",
+        question: "心理學用來界定「異常行為」的五個標準中，「依照這個標準，只要是少見的行為（無論好壞）都算異常」指的是哪一個？",
+        options: ["適應不良的行為", "統計的少數", "長期自覺苦惱", "自殘或傷人"],
+        answer: 1,
+        explanation: "「統計的少數」僅以罕見程度判斷，因此特殊才能或自殺都會被視為異常；其他標準還包含偏離社會規範、適應不良、長期苦惱、自殘傷人。"
+      },
+      {
+        id: "u4_q2", unitId: 4, type: "mcq",
+        question: "關於目前專業人員普遍採用的《心理疾病診斷及統計手冊（第 5 版）》（DSM-5），下列何者正確？",
+        options: [
+          "是一套以精神分析理論為基礎的診斷系統",
+          "內容具描述性、非理論性，並會隨時代與認知修訂（如移除同性戀）",
+          "自出版後從未修改過任何診斷項目",
+          "專門用來鑑定法律上的有罪或無罪"
+        ],
+        answer: 1,
+        explanation: "DSM-5 是描述性、非理論性的診斷系統，只對可觀察症狀做描述，且會隨時代修訂（例如已移除同性戀）。"
+      },
+      {
+        id: "u4_q3", unitId: 4, type: "mcq",
+        question: "在五軸評估系統中，「軸五：整體評估（總分 100 分）」代表什麼意義？",
+        options: [
+          "分數越低，代表適應力越好",
+          "分數越低，代表失能程度越高",
+          "專門記錄環境中的壓力源",
+          "專門記錄人格異常"
+        ],
+        answer: 1,
+        explanation: "軸五為整體適應力評估，總分 100 分，分數越低代表失能程度越高。"
+      },
+      {
+        id: "u4_q4", unitId: 4, type: "mcq",
+        question: "主要症狀是廣泛、持續不變的過度擔心，且常被形容為「自由漂浮的」（free floating）焦慮疾患是什麼？",
+        options: ["特定畏懼症", "恐慌症", "廣泛性焦慮症", "急性壓力異常症"],
+        answer: 2,
+        explanation: "廣泛性焦慮症（GAD）的特徵是持續過度擔心、不安或憂慮，難以制服，常被形容為自由漂浮的焦慮。"
+      },
+      {
+        id: "u4_q5", unitId: 4, type: "mcq",
+        question: "突然、反覆出現且不可預期，發作時感到崩潰性恐懼、心悸、窒息感、害怕失去控制或即將死去，這屬於哪種疾患？",
+        options: ["恐慌症", "懼曠症", "強迫症", "廣泛性焦慮症"],
+        answer: 0,
+        explanation: "恐慌症的核心是反覆、不可預期的恐慌發作，伴隨強烈生理症狀與瀕死/失控恐懼。"
+      },
+      {
+        id: "u4_q6", unitId: 4, type: "mcq",
+        question: "強迫症（OCD）的兩大主要症狀中，「不由自主地產生某些重複行動或儀式以降低焦慮」稱為什麼？",
+        options: ["強迫思考（obsessions）", "強迫行為（compulsions）", "迫害妄想", "解離漫遊"],
+        answer: 1,
+        explanation: "強迫思考是引發焦慮的持續想法（如手上有細菌）；強迫行為則是為了降低焦慮而重複做的行為（如反覆洗手）。"
+      },
+      {
+        id: "u4_q7", unitId: 4, type: "mcq",
+        question: "對剛發生的創傷事件產生劇烈但短暫的反應，通常持續不會超過多久就稱為「急性壓力異常症」？",
+        options: ["1 週", "4 個月", "2 年", "5 年"],
+        answer: 1,
+        explanation: "根據教材表 13-1B，急性壓力異常症是對剛發生的創傷事件產生劇烈但短暫的反應，通常不會超過 4 個月。"
+      },
+      {
+        id: "u4_q8", unitId: 4, type: "mcq",
+        question: "對空曠的地方或公共場所感到害怕，擔心碰到災難時無法即時逃離現場，這稱為什麼？",
+        options: ["輕微畏懼症", "特定畏懼症", "懼曠症（agoraphobia）", "創傷後壓力症候群"],
+        answer: 2,
+        explanation: "懼曠症是對空曠或公共場所的恐懼，主要源自於害怕遇到災難時無法逃離或失去控制。"
+      },
+      {
+        id: "u4_q9", unitId: 4, type: "mcq",
+        question: "關於「雙極性情感症」（躁鬱症）的「狂躁期」表現，下列何者正確？",
+        options: [
+          "活動緩慢、覺得自己沒用、有想死的念頭",
+          "活力充沛、睡眠需求少、誇大自尊並訂定誇張計畫",
+          "完全喪失語言能力與記憶",
+          "情緒完全平板化、無動於衷"
+        ],
+        answer: 1,
+        explanation: "躁鬱症在憂鬱期與狂躁期之間變換。狂躁期顯得情緒高昂、誇大自尊、不斷說話、睡眠需求少。"
+      },
+      {
+        id: "u4_q10", unitId: 4, type: "mcq",
+        question: "雙極性情感症的遺傳研究中，若同卵雙胞胎一人罹病，另一人得病的機率約為多少（異卵雙胞胎約 20%）？",
+        options: ["10%", "25%", "67%", "95%"],
+        answer: 2,
+        explanation: "同卵雙胞胎共病率高達 67%，異卵雙胞胎降至 20%。此外血清素、正腎上腺素與前額葉退化也與情感性疾患有關。"
+      },
+      {
+        id: "u4_q11", unitId: 4, type: "mcq",
+        question: "哪一種解離性疾患的患者會「重新開始新生活、搬離原住處、有新身分新工作，並徹底忘記過去卻不提出疑問」？",
+        options: ["解離性失憶症", "解離性漫遊症", "解離性身分疾患", "思覺失調症"],
+        answer: 1,
+        explanation: "解離性漫遊症會忘記過去並展開新身分與新生活；解離性身分疾患（多重人格）則是 95% 以上童年有受虐或性侵經驗。"
+      },
+      {
+        id: "u4_q12", unitId: 4, type: "mcq",
+        question: "在思覺失調症的認知症狀中，哪一種妄想是最常見的？",
+        options: ["認同妄想（如認為自己是耶穌）", "迫害妄想（如認為有人監視或想害他）", "外力侵入妄想", "誇大妄想"],
+        answer: 1,
+        explanation: "迫害妄想最為常見；另外還有認同妄想與外力侵入妄想。幻覺則是無現實根據的知覺經驗。"
+      },
+      {
+        id: "u4_q13", unitId: 4, type: "mcq",
+        question: "關於思覺失調症的生物觀點，下列哪一個敘述是正確的？",
+        options: [
+          "患者的前額葉通常比一般人更大且活動力更高",
+          "中腦邊緣系統的多巴胺活動過量，前額葉多巴胺活動過低",
+          "患者的腦室比一般人小很多",
+          "處於高情緒表達（EE）家庭中的患者復發率最低"
+        ],
+        answer: 1,
+        explanation: "思覺失調症患者前額葉較小活動低、腦室較大；中腦邊緣系統多巴胺過量導致幻覺妄想，前額葉多巴胺過低。"
+      },
+      {
+        id: "u4_q14", unitId: 4, type: "mcq",
+        question: "在 DSM-5 人格障礙症三大類中，冷漠、無罪惡感、缺乏同理心且常有違法行為的「反社會型人格」屬於哪一類？",
+        options: ["A 大類（怪怪的人）", "B 大類（壞壞的人）", "C 大類（怕怕的人）", "D 大類（焦慮的人）"],
+        answer: 1,
+        explanation: "B 大類（壞壞的人）包含反社會型、邊緣型、做作型、自戀型。"
+      },
+      {
+        id: "u4_q15", unitId: 4, type: "mcq",
+        question: "關於法律對異常行為的看法，下列何者正確？",
+        options: [
+          "「Sanity（心智正常）」是心理學的專業診斷名詞",
+          "「Sanity（心智正常）」是法律名詞而非心理學名詞",
+          "精神疾病患者完全沒有權利拒絕接受治療",
+          "只要有憂鬱情緒就一定可以獲判無罪"
+        ],
+        answer: 1,
+        explanation: "Sanity（心智正常）是法律名詞而非心理學名詞；精神疾病患者有權拒絕治療，除非其行為會危及自己與他人。"
+      },
+      {
+        id: "u4_m1", unitId: 4, type: "match",
+        question: "【配對題】請將左欄的「思覺失調症症狀」與右欄的「定義」配對：",
+        pairs: [
+          { left: "幻覺", right: "無現實根據的知覺經驗" },
+          { left: "妄想", right: "有反證仍堅持錯誤信念（如迫害）" },
+          { left: "字彙拼盤", right: "詞語組合成沒有意義的句子" },
+          { left: "認知泛濫", right: "無法過濾無關刺激造成超負荷" },
+          { left: "平板感情", right: "對外界無動於衷、語調平淡" }
+        ],
+        explanation: "幻覺（知覺）、妄想（信念）、字彙拼盤（語言無意義）、認知泛濫（刺激超負荷）、平板感情（情緒無動於衷）。"
+      },
+      {
+        id: "u4_m2", unitId: 4, type: "match",
+        question: "【配對題】請將左欄的「人格障礙症大類」與右欄的「代表類型」配對：",
+        pairs: [
+          { left: "A 大類 — 怪怪的人", right: "妄想型、孤僻型、思覺失調型" },
+          { left: "B 大類 — 壞壞的人", right: "反社會型、邊緣型、做作型、自戀型" },
+          { left: "C 大類 — 怕怕的人", right: "畏避型、依賴型、強迫型" }
+        ],
+        explanation: "A 類怪怪的（妄想、孤僻、思覺失調）；B 類壞壞的（反社會、邊緣、做作、自戀）；C 類怕怕的（畏避、依賴、強迫）。"
+      },
+
+      // ==================== 單元五：正向心理學 ====================
+      {
+        id: "u5_q1", unitId: 5, type: "mcq",
+        question: "下列何者「不屬於」課程中提到的七種健康相關行為？",
+        options: ["一天睡足七至八小時", "每天吃早餐且正餐外不吃零食", "定期做有氧運動、不吸菸", "每天喝大量烈酒幫助入睡"],
+        answer: 3,
+        explanation: "七種健康相關行為為：睡足7-8小時、吃早餐、正餐外不吃零食、維持BMI、不喝酒或極少量、定期有氧運動、不吸菸。"
+      },
+      {
+        id: "u5_q2", unitId: 5, type: "mcq",
+        question: "哪一種運動類型可以增加心跳速度和氧氣吸收，對整體健康、循環系統與強化認知功能最有幫助？",
+        options: ["有氧運動", "無氧運動", "等長收縮肌力運動", "等張收縮肌力運動"],
+        answer: 0,
+        explanation: "有氧運動（如慢跑、游泳、騎腳踏車）可增加氧氣吸收，促進循環系統並強化認知與神經功能。"
+      },
+      {
+        id: "u5_q3", unitId: 5, type: "mcq",
+        question: "關於主要營養物質與纖維質，下列敘述何者正確？",
+        options: [
+          "纖維質可以被新陳代謝並提供大量熱量",
+          "複合碳水化合物提供優質且穩定的熱量來源",
+          "膽固醇堆積在血管中能預防中風",
+          "卡路里攝取不足不會對情緒產生任何影響"
+        ],
+        answer: 1,
+        explanation: "複合碳水化合物提供優質穩定熱量；纖維質不能被新陳代謝但可幫助排廢；脂肪堆積血管過多可能引起中風。"
+      },
+      {
+        id: "u5_q4", unitId: 5, type: "mcq",
+        question: "在 Holmes & Rahe (1967) 的「社會再適應評定量表」（SRRS）中，壓力程度排名第一（100 分）的人生事件是什麼？",
+        options: ["離婚（73 分）", "結婚（50 分）", "配偶過世（100 分）", "被炒魷魚（47 分）"],
+        answer: 2,
+        explanation: "SRRS 中配偶過世壓力最大（100 分），其次為離婚（73 分）；連正向事件如結婚（50 分）也會帶來壓力。"
+      },
+      {
+        id: "u5_q5", unitId: 5, type: "mcq",
+        question: "下列何者「不是」課程中提到的工作壓力三大來源？",
+        options: ["負擔過重", "前景不確定", "資訊焦慮", "同事長得太好看"],
+        answer: 3,
+        explanation: "工作壓力的三大來源包含：負擔過重、前景不確定（如縮編、調派）、資訊焦慮。"
+      },
+      {
+        id: "u5_q6", unitId: 5, type: "mcq",
+        question: "長期壓力下生理反應的「一般適應症候群」（GAS），其三個階段的正確順序為何？",
+        options: [
+          "警報期 → 抗拒期 → 耗盡階段",
+          "抗拒期 → 警報期 → 耗盡階段",
+          "耗盡階段 → 警報期 → 抗拒期",
+          "警報期 → 耗盡階段 → 抗拒期"
+        ],
+        answer: 0,
+        explanation: "GAS 三階段順序為：警報期（先降後升）→ 抗拒期（維持高於正常水準）→ 耗盡階段（驟降至正常以下）。"
+      },
+      {
+        id: "u5_q7", unitId: 5, type: "mcq",
+        question: "面對壓力時，每個人採取的因應方式不同。哪兩種屬於「主動策略」？",
+        options: [
+          "逃避因應與否認因應",
+          "問題焦點因應與情緒焦點因應",
+          "只有逃避因應是主動策略",
+          "完全不做任何反應"
+        ],
+        answer: 1,
+        explanation: "「問題焦點因應」與「情緒焦點因應」皆為主動策略，與「逃避因應」不同。"
+      },
+      {
+        id: "u5_q8", unitId: 5, type: "mcq",
+        question: "課程中提到社會支持分為四大類型，其中「同理接納」屬於哪一種支持？",
+        options: ["實質支持", "訊息支持", "情緒支持", "經濟支持"],
+        answer: 2,
+        explanation: "社會支持四大類型為：情緒支持（同理接納）、訊息支持、實質支持、情感支持（愛與關懷）。"
+      },
+      {
+        id: "u5_q9", unitId: 5, type: "mcq",
+        question: "根據 Kiecolt-Glaser 等人（1984）對壓力、社會孤立與免疫系統的研究，期末考期間哪一群學生的免疫系統（殺死入侵細菌比率）最弱？",
+        options: [
+          "生活壓力低且孤獨感低者",
+          "生活壓力高且孤獨感高者",
+          "考試期間完全不會影響免疫系統",
+          "所有學生的殺菌比率都完全相同"
+        ],
+        answer: 1,
+        explanation: "生活壓力與孤獨感較高者，期末考趨近會大幅削弱免疫系統，更容易感染疾病。"
+      },
+      {
+        id: "u5_q10", unitId: 5, type: "mcq",
+        question: "A 型人格（Type A）是冠狀動脈心臟病的良好預測指標，研究發現其中的哪一個成分是導致心臟病的「罪魁禍首」？",
+        options: ["喜歡早起", "敵意（憤怒）", "喜歡團隊合作", "高幽默感"],
+        answer: 1,
+        explanation: "A 型人格具高競爭性、時間急迫感與易怒；其中「敵意（憤怒）」成分才是導致心臟病的關鍵原因。"
+      },
+      {
+        id: "u5_q11", unitId: 5, type: "mcq",
+        question: "正向心理學之父 Seligman 認為，傳統心理學偏重「離苦」（治療問題），而正向心理學更希望讓人知道如何能健康快樂地活著，也就是？",
+        options: ["逃避痛苦", "得樂（全人發展與發揮潛能）", "完全消滅所有負面情緒", "降低社會期待"],
+        answer: 1,
+        explanation: "正向心理學強調「得樂」，著重全人發展、思考正面意義與發掘個人優點潛能。"
+      },
+      {
+        id: "u5_q12", unitId: 5, type: "mcq",
+        question: "在《真實的快樂》中，Seligman 將正向心理學分為哪「三大中心支柱」？",
+        options: [
+          "正向情緒、正向特質、正向組織",
+          "財富累積、高學歷、名聲地位",
+          "本能、驅力、激發度",
+          "親密、熱情、承諾"
+        ],
+        answer: 0,
+        explanation: "正向心理學三大支柱為：正向情緒、正向特質（包含習得樂觀）、正向組織（如家庭、團隊）。"
+      },
+      {
+        id: "u5_q13", unitId: 5, type: "mcq",
+        question: "下列何者「不屬於」Seligman 提出的六大良好正向特質（美德）？",
+        options: ["智慧與知識", "勇氣與人道愛", "正義、修養、超越自我", "絕對服從與支配他人"],
+        answer: 3,
+        explanation: "六大美德為：智慧與知識、勇氣、人道與愛、正義、修養、超越自我。"
+      },
+      {
+        id: "u5_q14", unitId: 5, type: "mcq",
+        question: "在 Seligman 的「快樂人生三層次」中，哪一層次最快獲得正向情緒，但也最容易來得快去得快、邊際效益遞減？",
+        options: ["第一層：愉快的生活", "第二層：投入的生活", "第三層：有意義的生活", "三層次持續時間完全相同"],
+        answer: 0,
+        explanation: "愉快的生活（旅遊、美食）來得快去得快；投入的生活（心流）充滿滿足；有意義的生活（發揮所長助人）最持久且深遠。"
+      },
+      {
+        id: "u5_q15", unitId: 5, type: "mcq",
+        question: "在塞利格曼針對 577 位受試者的「快樂實驗」中，哪兩項練習效果最佳，能增強快樂、降低憂鬱長達 6 個月？",
+        options: [
+          "買奢侈品與吃大餐",
+          "寫下三件好事與運用強項",
+          "每天睡到自然醒與不上班",
+          "書寫感恩信與肯定自己（這兩者長達一年）"
+        ],
+        answer: 1,
+        explanation: "「寫下三件好事」與「運用強項」效果最佳，可維持長達 6 個月；書寫感恩信則可維持愉悅約 1 個月。"
+      },
+      {
+        id: "u5_m1", unitId: 5, type: "match",
+        question: "【配對題】請將左欄的「Seligman 快樂人生三層次」與右欄的「說明」配對：",
+        pairs: [
+          { left: "愉快的生活", right: "旅遊、美食快速獲正向情緒，但邊際效益遞減" },
+          { left: "投入的生活", right: "專注當下善用長處，獲得如心流般的滿足" },
+          { left: "有意義的生活", right: "發揮所長助人、為更大理想努力，最持久深遠" }
+        ],
+        explanation: "快樂三層次由淺入深分別是：愉快的生活、投入的生活、有意義的生活。"
+      },
+      {
+        id: "u5_m2", unitId: 5, type: "match",
+        question: "【配對題】請將左欄的「運動類型」與右欄的「定義或範例」配對：",
+        pairs: [
+          { left: "有氧運動", right: "慢跑、游泳，增加氧氣吸收益於循環系統" },
+          { left: "無氧運動", right: "短跑，不增加氧氣吸收" },
+          { left: "等張收縮肌力運動", right: "舉重，需肌肉收縮與關節活動" },
+          { left: "等長收縮肌力運動", right: "伏地挺身，對固定物體施力" }
+        ],
+        explanation: "有氧運動（慢跑、游泳）、無氧運動（短跑）、等張肌力（舉重）、等長肌力（伏地挺身）。"
+      }
+    ];
+
+    // =========================================================================
+    // 2. 狀態管理與 localStorage 存取
+    // =========================================================================
+    const STORAGE_KEY = "psych_exam_game_v1";
+
+    let appState = {
+      xp: 0,
+      streak: 0,
+      bestStreak: 0,
+      // 記錄每題最後一次是否答對 { [qId]: true/false }
+      progress: {},
+      // 錯題本 { [qId]: { count: number, lastWrongAt: timestamp } }
+      mistakes: {}
+    };
+
+    // 目前測驗回合狀態
+    let session = {
+      mode: "unit", // "unit" | "random" | "mistakes"
+      title: "",
+      unitId: null,
+      questions: [], // 陣列元素為題目物件的拷貝（MCQ 已洗牌選項）
+      currentIndex: 0,
+      correctCount: 0,
+      sessionStreak: 0,
+      sessionMaxStreak: 0,
+      sessionMistakeIds: [],
+      answered: false
+    };
+
+    // 配對題互動暫存
+    let matchState = {
+      selectedLeftIdx: null,
+      rightItems: [], // 洗牌後的右欄文字
+      pairs: {}, // { leftIdx: rightIdx }
+      pairColors: {} // { leftIdx: colorIdx }
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn("讀取紀錄失敗", e);
+      }
+      updateHeaderStats();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("儲存紀錄失敗", e);
+      }
+      updateHeaderStats();
+    }
+
+    function updateHeaderStats() {
+      document.getElementById("stat-streak").textContent = appState.streak;
+      document.getElementById("stat-xp").textContent = appState.xp;
+      document.getElementById("stat-mistakes-count").textContent = Object.keys(appState.mistakes).length;
+    }
+
+    // 洗牌函數
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 3. 視圖切換與首頁渲染
+    // =========================================================================
+    function showView(viewName) {
+      ["home", "quiz", "result", "mistakes"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add("hidden");
+      });
+      document.getElementById(`view-${viewName}`).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (viewName === "home") renderUnits();
+      if (viewName === "mistakes") renderMistakesList();
+    }
+
+    function renderUnits() {
+      const grid = document.getElementById("units-grid");
+      grid.innerHTML = UNITS.map(unit => {
+        const unitQs = QUESTION_BANK.filter(q => q.unitId === unit.id);
+        const total = unitQs.length;
+        const correct = unitQs.filter(q => appState.progress[q.id] === true).length;
+        const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+        const mistakeInUnit = unitQs.filter(q => appState.mistakes[q.id]).length;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-200 overflow-hidden flex flex-col">
+            <div class="h-2 bg-gradient-to-r ${unit.color}"></div>
+            <div class="p-5 flex-1 flex flex-col">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <span class="text-2xl">${unit.icon}</span>
+                ${mistakeInUnit > 0 ? `<span class="text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200 px-2 py-0.5 rounded-full">錯題 ${mistakeInUnit}</span>` : `<span class="text-[11px] font-bold bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full">${pct}% 熟練</span>`}
+              </div>
+              <h4 class="font-bold text-slate-900 text-base mb-1">${unit.title}</h4>
+              <p class="text-xs text-slate-500 mb-4 flex-1 leading-relaxed">${unit.desc}</p>
+              
+              <!-- 進度條 -->
+              <div class="mb-4">
+                <div class="flex justify-between text-[11px] font-medium text-slate-500 mb-1">
+                  <span>15 選擇 + 2 配對</span>
+                  <span>${correct}/${total} 題答對</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r ${unit.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                </div>
+              </div>
+
+              <button onclick="startUnitQuiz(${unit.id})" class="w-full bg-slate-900 hover:bg-indigo-600 text-white font-bold text-sm py-2.5 rounded-xl transition active:scale-95">
+                開始練習
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 4. 啟動測驗（單元 / 隨機 / 錯題本）
+    // =========================================================================
+    function prepareQuestionCopy(q) {
+      if (q.type === "mcq") {
+        // 隨機洗牌選項並追蹤正確答案新位置
+        const indexed = q.options.map((opt, idx) => ({ text: opt, isCorrect: idx === q.answer }));
+        const shuffled = shuffleArray(indexed);
+        return {
+          ...q,
+          options: shuffled.map(i => i.text),
+          answer: shuffled.findIndex(i => i.isCorrect)
+        };
+      }
+      return { ...q };
+    }
+
+    function startUnitQuiz(unitId) {
+      const unit = UNITS.find(u => u.id === unitId);
+      const qs = QUESTION_BANK.filter(q => q.unitId === unitId).map(prepareQuestionCopy);
+      initSession("unit", unit.title, unitId, qs);
+    }
+
+    function startRandomQuiz(count) {
+      const shuffled = shuffleArray(QUESTION_BANK).slice(0, count).map(prepareQuestionCopy);
+      initSession("random", `跨單元隨機模式（${shuffled.length} 題）`, null, shuffled);
+    }
+
+    function startMistakesQuiz() {
+      const ids = Object.keys(appState.mistakes);
+      if (ids.length === 0) return;
+      const qs = shuffleArray(QUESTION_BANK.filter(q => ids.includes(q.id))).map(prepareQuestionCopy);
+      initSession("mistakes", `錯題特訓（${qs.length} 題）`, null, qs);
+    }
+
+    function practiceSessionMistakes() {
+      const qs = QUESTION_BANK.filter(q => session.sessionMistakeIds.includes(q.id)).map(prepareQuestionCopy);
+      if (qs.length === 0) return;
+      initSession("mistakes", `複習本次錯題（${qs.length} 題）`, null, qs);
+    }
+
+    function retryLastSession() {
+      if (session.mode === "unit" && session.unitId) {
+        startUnitQuiz(session.unitId);
+      } else if (session.mode === "random") {
+        startRandomQuiz(session.questions.length);
+      } else {
+        startMistakesQuiz();
+      }
+    }
+
+    function initSession(mode, title, unitId, questions) {
+      session = {
+        mode,
+        title,
+        unitId,
+        questions,
+        currentIndex: 0,
+        correctCount: 0,
+        sessionStreak: 0,
+        sessionMaxStreak: 0,
+        sessionMistakeIds: [],
+        answered: false
+      };
+
+      const badge = document.getElementById("quiz-mode-badge");
+      if (mode === "unit") {
+        badge.textContent = "單元練習";
+        badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-700";
+      } else if (mode === "random") {
+        badge.textContent = "🎲 隨機模式";
+        badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-purple-700";
+      } else {
+        badge.textContent = "📕 錯題特訓";
+        badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700";
+      }
+
+      showView("quiz");
+      renderCurrentQuestion();
+    }
+
+    // =========================================================================
+    // 5. 渲染題目與互動邏輯
+    // =========================================================================
+    function renderCurrentQuestion() {
+      session.answered = false;
+      const q = session.questions[session.currentIndex];
+      const total = session.questions.length;
+      const unit = UNITS.find(u => u.id === q.unitId);
+
+      // 更新進度條
+      document.getElementById("quiz-progress-text").textContent = `第 ${session.currentIndex + 1} / ${total} 題`;
+      document.getElementById("quiz-unit-label").textContent = unit ? unit.title : "";
+      document.getElementById("quiz-progress-bar").style.width = `${((session.currentIndex) / total) * 100}%`;
+
+      // 重置卡片動畫與解析區
+      const card = document.getElementById("question-card");
+      card.classList.remove("animate-pop", "animate-shake");
+      void card.offsetWidth;
+      card.classList.add("animate-pop");
+
+      document.getElementById("explanation-box").classList.add("hidden");
+      document.getElementById("next-btn-wrap").classList.add("hidden");
+      document.getElementById("exp-mistake-action").classList.add("hidden");
+
+      // 題目標籤
+      document.getElementById("q-type-badge").textContent = q.type === "mcq" ? "選擇題" : "配對題";
+      document.getElementById("q-type-badge").className = q.type === "mcq"
+        ? "text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700"
+        : "text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700";
+
+      const mTag = document.getElementById("q-mistake-tag");
+      if (appState.mistakes[q.id]) {
+        mTag.classList.remove("hidden");
+        mTag.textContent = `錯題紀錄 ×${appState.mistakes[q.id].count}`;
+      } else {
+        mTag.classList.add("hidden");
+      }
+
+      document.getElementById("q-text").textContent = q.question;
+
+      // 切換選擇題 / 配對題容器
+      const mcqEl = document.getElementById("mcq-container");
+      const matchEl = document.getElementById("match-container");
+      const kbHint = document.getElementById("keyboard-hint");
+
+      if (q.type === "mcq") {
+        mcqEl.classList.remove("hidden");
+        matchEl.classList.add("hidden");
+        kbHint.classList.remove("hidden");
+        renderMCQ(q);
+      } else {
+        mcqEl.classList.add("hidden");
+        matchEl.classList.remove("hidden");
+        kbHint.classList.add("hidden");
+        renderMatch(q);
+      }
+    }
+
+    // --- 選擇題渲染與作答 ---
+    function renderMCQ(q) {
+      const container = document.getElementById("mcq-container");
+      const labels = ["A", "B", "C", "D"];
+      container.innerHTML = q.options.map((opt, idx) => `
+        <button data-idx="${idx}" onclick="selectMCQ(${idx})"
+          class="mcq-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition flex items-start gap-3 active:scale-[0.99]">
+          <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center shrink-0">${labels[idx]}</span>
+          <span class="text-sm sm:text-base font-medium text-slate-800 leading-snug pt-0.5">${opt}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectMCQ(selectedIdx) {
+      if (session.answered) return;
+      session.answered = true;
+
+      const q = session.questions[session.currentIndex];
+      const isCorrect = selectedIdx === q.answer;
+      const btns = document.querySelectorAll(".mcq-btn");
+
+      btns.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove("hover:border-indigo-400", "hover:bg-indigo-50/40");
+        if (idx === q.answer) {
+          btn.classList.add("bg-emerald-50", "border-emerald-500", "text-emerald-900");
+          btn.querySelector("span").className = "w-7 h-7 rounded-lg bg-emerald-500 text-white font-bold text-sm flex items-center justify-center shrink-0";
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.add("bg-rose-50", "border-rose-500", "text-rose-900");
+          btn.querySelector("span").className = "w-7 h-7 rounded-lg bg-rose-500 text-white font-bold text-sm flex items-center justify-center shrink-0";
+        } else {
+          btn.classList.add("opacity-50");
+        }
+      });
+
+      handleAnswerOutcome(q, isCorrect);
+    }
+
+    // --- 配對題渲染與互動 ---
+    function renderMatch(q) {
+      matchState = {
+        selectedLeftIdx: null,
+        rightItems: shuffleArray(q.pairs.map(p => p.right)),
+        pairs: {},
+        pairColors: {}
+      };
+      drawMatchUI(q);
+    }
+
+    function drawMatchUI(q) {
+      const leftContainer = document.getElementById("match-left");
+      const rightContainer = document.getElementById("match-right");
+
+      leftContainer.innerHTML = q.pairs.map((p, idx) => {
+        const isSelected = matchState.selectedLeftIdx === idx;
+        const isPaired = matchState.pairs[idx] !== undefined;
+        const colorClass = isPaired ? `pair-color-${matchState.pairColors[idx] % 5}` : "";
+        const selectedClass = isSelected ? "ring-2 ring-indigo-500 border-indigo-500 bg-indigo-50" : "border-slate-200 bg-white hover:border-indigo-300";
+
+        return `
+          <button onclick="clickMatchLeft(${idx})" ${session.answered ? "disabled" : ""}
+            class="match-left-btn w-full text-left p-3.5 rounded-xl border-2 text-sm font-bold transition flex items-center justify-between gap-2 ${isPaired ? colorClass : selectedClass}" data-idx="${idx}">
+            <span>${p.left}</span>
+            ${isPaired ? `<span class="text-xs px-1.5 py-0.5 rounded bg-white/70">已配對</span>` : ""}
+          </button>
+        `;
+      }).join("");
+
+      rightContainer.innerHTML = matchState.rightItems.map((text, rIdx) => {
+        const pairedLeftIdx = Object.keys(matchState.pairs).find(k => matchState.pairs[k] === rIdx);
+        const isPaired = pairedLeftIdx !== undefined;
+        const colorClass = isPaired ? `pair-color-${matchState.pairColors[pairedLeftIdx] % 5}` : "border-slate-200 bg-white hover:border-indigo-300";
+
+        return `
+          <button onclick="clickMatchRight(${rIdx})" ${session.answered ? "disabled" : ""}
+            class="match-right-btn w-full text-left p-3.5 rounded-xl border-2 text-sm font-medium transition ${colorClass}" data-idx="${rIdx}">
+            ${text}
+          </button>
+        `;
+      }).join("");
+
+      const allPaired = Object.keys(matchState.pairs).length === q.pairs.length;
+      document.getElementById("btn-submit-match").disabled = !allPaired || session.answered;
+    }
+
+    function clickMatchLeft(idx) {
+      if (session.answered) return;
+      const q = session.questions[session.currentIndex];
+      // 若已配對則取消該配對
+      if (matchState.pairs[idx] !== undefined) {
+        delete matchState.pairs[idx];
+        delete matchState.pairColors[idx];
+        matchState.selectedLeftIdx = null;
+      } else {
+        matchState.selectedLeftIdx = matchState.selectedLeftIdx === idx ? null : idx;
+      }
+      drawMatchUI(q);
+    }
+
+    function clickMatchRight(rIdx) {
+      if (session.answered) return;
+      const q = session.questions[session.currentIndex];
+      if (matchState.selectedLeftIdx === null) return;
+
+      // 若右欄已被配對，先解除原本的配對
+      const existingLeft = Object.keys(matchState.pairs).find(k => matchState.pairs[k] === rIdx);
+      if (existingLeft !== undefined) {
+        delete matchState.pairs[existingLeft];
+        delete matchState.pairColors[existingLeft];
+      }
+
+      matchState.pairs[matchState.selectedLeftIdx] = rIdx;
+      matchState.pairColors[matchState.selectedLeftIdx] = matchState.selectedLeftIdx;
+      matchState.selectedLeftIdx = null;
+      drawMatchUI(q);
+    }
+
+    function resetCurrentMatch() {
+      if (session.answered) return;
+      const q = session.questions[session.currentIndex];
+      matchState.selectedLeftIdx = null;
+      matchState.pairs = {};
+      matchState.pairColors = {};
+      drawMatchUI(q);
+    }
+
+    function submitMatch() {
+      if (session.answered) return;
+      session.answered = true;
+      const q = session.questions[session.currentIndex];
+      let allCorrect = true;
+
+      const leftBtns = document.querySelectorAll(".match-left-btn");
+      q.pairs.forEach((p, idx) => {
+        const chosenRightText = matchState.rightItems[matchState.pairs[idx]];
+        const ok = chosenRightText === p.right;
+        if (!ok) allCorrect = false;
+
+        const btn = leftBtns[idx];
+        btn.disabled = true;
+        btn.className = `w-full text-left p-3.5 rounded-xl border-2 text-sm font-bold flex flex-col gap-1 ${ok ? "bg-emerald-50 border-emerald-500 text-emerald-800" : "bg-rose-50 border-rose-500 text-rose-800"}`;
+        btn.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span>${p.left}</span>
+            <span>${ok ? "✓ 正確" : "✗ 錯誤"}</span>
+          </div>
+          <div class="text-xs font-normal ${ok ? "text-emerald-700" : "text-rose-700"}">
+            ${ok ? `對應：${p.right}` : `你的選擇：${chosenRightText}<br>正確對應：<strong>${p.right}</strong>`}
+          </div>
+        `;
+      });
+
+      document.querySelectorAll(".match-right-btn").forEach(b => {
+        b.disabled = true;
+        b.classList.add("opacity-40");
+      });
+      document.getElementById("btn-submit-match").disabled = true;
+
+      handleAnswerOutcome(q, allCorrect);
+    }
+
+    // --- 統一處理答對/答錯結果 ---
+    function handleAnswerOutcome(q, isCorrect) {
+      appState.progress[q.id] = isCorrect;
+
+      const expBox = document.getElementById("explanation-box");
+      const expIcon = document.getElementById("exp-icon");
+      const expTitle = document.getElementById("exp-title");
+      const expText = document.getElementById("exp-text");
+
+      expBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-300", "bg-rose-50", "border-rose-300");
+
+      if (isCorrect) {
+        session.correctCount++;
+        session.sessionStreak++;
+        appState.streak++;
+        if (session.sessionStreak > session.sessionMaxStreak) session.sessionMaxStreak = session.sessionStreak;
+        if (appState.streak > appState.bestStreak) appState.bestStreak = appState.streak;
+
+        const earnedXp = q.type === "match" ? 25 : 10;
+        appState.xp += earnedXp;
+        showXpToast(`+${earnedXp} XP`);
+
+        expBox.classList.add("bg-emerald-50", "border-emerald-300");
+        expIcon.textContent = "🎉";
+        expTitle.textContent = `答對了！太棒了（+${earnedXp} XP）`;
+        expTitle.className = "font-bold text-base mb-1 text-emerald-800";
+
+        // 若在錯題本模式答對，顯示移出選項
+        if (session.mode === "mistakes" && appState.mistakes[q.id]) {
+          document.getElementById("exp-mistake-action").classList.remove("hidden");
+          document.getElementById("chk-remove-mistake").checked = true;
+        }
+      } else {
+        session.sessionStreak = 0;
+        appState.streak = 0;
+        session.sessionMistakeIds.push(q.id);
+
+        // 寫入錯題本
+        if (!appState.mistakes[q.id]) {
+          appState.mistakes[q.id] = { count: 1, lastWrongAt: Date.now() };
+        } else {
+          appState.mistakes[q.id].count++;
+          appState.mistakes[q.id].lastWrongAt = Date.now();
+        }
+
+        document.getElementById("question-card").classList.add("animate-shake");
+        expBox.classList.add("bg-rose-50", "border-rose-300");
+        expIcon.textContent = "💡";
+        expTitle.textContent = "答錯囉，已收錄進錯題本！";
+        expTitle.className = "font-bold text-base mb-1 text-rose-800";
+      }
+
+      expText.textContent = q.explanation;
+      saveState();
+
+      // 顯示下一題按鈕
+      const isLast = session.currentIndex === session.questions.length - 1;
+      document.getElementById("next-btn-label").textContent = isLast ? "查看測驗結果" : "下一題";
+      document.getElementById("next-btn-wrap").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      // 處理錯題本移除勾選
+      const q = session.questions[session.currentIndex];
+      const chkWrap = document.getElementById("exp-mistake-action");
+      if (!chkWrap.classList.contains("hidden") && document.getElementById("chk-remove-mistake").checked) {
+        delete appState.mistakes[q.id];
+        saveState();
+      }
+
+      if (session.currentIndex < session.questions.length - 1) {
+        session.currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    // 鍵盤快速作答支援
+    document.addEventListener("keydown", e => {
+      if (document.getElementById("view-quiz").classList.contains("hidden")) return;
+      const q = session.questions[session.currentIndex];
+      if (!session.answered && q.type === "mcq") {
+        const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3 };
+        if (keyMap[e.key] !== undefined) selectMCQ(keyMap[e.key]);
+      } else if (session.answered && e.key === "Enter") {
+        nextQuestion();
+      }
+    });
+
+    // =========================================================================
+    // 6. 結算與慶祝特效
+    // =========================================================================
+    function showResults() {
+      const total = session.questions.length;
+      const pct = Math.round((session.correctCount / total) * 100);
+
+      document.getElementById("res-score").textContent = `${pct}%`;
+      document.getElementById("res-correct").textContent = `${session.correctCount}/${total}`;
+      document.getElementById("res-max-streak").textContent = session.sessionMaxStreak;
+
+      const emoji = document.getElementById("res-emoji");
+      const title = document.getElementById("res-title");
+      const sub = document.getElementById("res-subtitle");
+
+      if (pct >= 90) {
+        emoji.textContent = "🏆";
+        title.textContent = "期末考學霸就是你！";
+        sub.textContent = "幾乎完美掌握這個範圍，繼續保持！";
+        launchConfetti();
+      } else if (pct >= 70) {
+        emoji.textContent = "🎉";
+        title.textContent = "表現非常不錯！";
+        sub.textContent = "再稍微複習一下錯題就能穩拿高分囉！";
+        launchConfetti();
+      } else {
+        emoji.textContent = "💪";
+        title.textContent = "繼續加油！";
+        sub.textContent = "答錯的題目都已經收錄進錯題本，重練一次會更熟！";
+      }
+
+      const reviewBtn = document.getElementById("btn-review-session-mistakes");
+      if (session.sessionMistakeIds.length > 0) {
+        reviewBtn.classList.remove("hidden");
+        reviewBtn.textContent = `複習本次錯題 (${session.sessionMistakeIds.length})`;
+      } else {
+        reviewBtn.classList.add("hidden");
+      }
+
+      showView("result");
+    }
+
+    function showXpToast(text) {
+      const div = document.createElement("div");
+      div.className = "xp-toast bg-amber-400 text-slate-900 font-black text-sm px-3 py-1 rounded-full shadow-lg";
+      div.textContent = text;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 950);
+    }
+
+    function launchConfetti() {
+      const colors = ["#6366f1", "#ec4899", "#f59e0b", "#10b981", "#3b82f6"];
+      for (let i = 0; i < 40; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece rounded-sm";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDelay = Math.random() * 0.6 + "s";
+        el.style.animationDuration = (1.8 + Math.random() * 1.2) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+    }
+
+    // =========================================================================
+    // 7. 錯題本頁面渲染與管理
+    // =========================================================================
+    function renderMistakesList() {
+      const listEl = document.getElementById("mistakes-list");
+      const btnPractice = document.getElementById("btn-practice-all-mistakes");
+      const ids = Object.keys(appState.mistakes);
+
+      if (ids.length === 0) {
+        btnPractice.disabled = true;
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center">
+            <div class="text-5xl mb-3">✨</div>
+            <h3 class="text-lg font-bold text-slate-800 mb-1">太神啦！目前沒有任何錯題</h3>
+            <p class="text-sm text-slate-500">繼續挑戰其他單元或隨機模式來保持手感吧！</p>
+          </div>
+        `;
+        return;
+      }
+
+      btnPractice.disabled = false;
+      listEl.innerHTML = ids.map(id => {
+        const q = QUESTION_BANK.find(item => item.id === id);
+        if (!q) return "";
+        const unit = UNITS.find(u => u.id === q.unitId);
+        const info = appState.mistakes[id];
+
+        let ansHtml = "";
+        if (q.type === "mcq") {
+          ansHtml = `<div class="text-sm text-emerald-700 font-bold mb-1">正確答案：${q.options[q.answer]}</div>`;
+        } else {
+          ansHtml = `<div class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 mb-2 space-y-1">
+            ${q.pairs.map(p => `<div>• <strong>${p.left}</strong> ↔ ${p.right}</div>`).join("")}
+          </div>`;
+        }
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${unit.title}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-600">錯 ${info.count} 次</span>
+              </div>
+              <button onclick="removeMistake('${q.id}')" class="text-xs text-slate-400 hover:text-emerald-600 font-medium transition">
+                ✓ 移出錯題本
+              </button>
+            </div>
+            <h4 class="font-bold text-slate-900 text-sm sm:text-base mb-2 leading-relaxed">${q.question}</h4>
+            ${ansHtml}
+            <p class="text-xs sm:text-sm text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed">
+              <strong>解析：</strong>${q.explanation}
+            </p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function removeMistake(qId) {
+      delete appState.mistakes[qId];
+      saveState();
+      renderMistakesList();
+    }
+
+    // 自訂 Modal 確認對話框（不使用 confirm）
+    let modalCallback = null;
+    function openModal(title, desc, onConfirm) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-desc").textContent = desc;
+      modalCallback = onConfirm;
+      document.getElementById("modal-overlay").classList.remove("hidden");
+    }
+    function closeModal() {
+      document.getElementById("modal-overlay").classList.add("hidden");
+      modalCallback = null;
+    }
+    document.getElementById("modal-confirm-btn").addEventListener("click", () => {
+      if (modalCallback) modalCallback();
+      closeModal();
+    });
+
+    function confirmClearMistakes() {
+      if (Object.keys(appState.mistakes).length === 0) return;
+      openModal("清空錯題本", "確定要清空所有錯題紀錄嗎？此動作無法復原。", () => {
+        appState.mistakes = {};
+        saveState();
+        renderMistakesList();
+      });
+    }
+
+    function confirmResetAll() {
+      openModal("重設所有紀錄", "確定要重設所有單元進度、錯題本、連勝與 XP 嗎？", () => {
+        appState = { xp: 0, streak: 0, bestStreak: 0, progress: {}, mistakes: {} };
+        saveState();
+        renderUnits();
+      });
+    }
+
+    // 初始化
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderUnits();
+    });
+  </script>
+</body>
+</html>
